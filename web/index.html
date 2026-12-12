@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5ef">
+    <title>Family Watch</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <section id="needs-bar" class="needs-bar" aria-label="Family members who need you" aria-live="assertive" hidden></section>
+
+      <header class="masthead">
+        <div><p class="eyebrow">A little closer, wherever they are</p><h1>Family Watch</h1>
+          <p class="tagline">Calls your family in their language when danger is near.</p></div>
+        <span id="mock-label" class="badge mock-label" hidden>Demo · simulated data &amp; calls</span>
+      </header>
+
+      <section class="controls" aria-label="Check your family">
+        <div class="button-row">
+          <button id="check-live" class="primary" type="button" disabled>Check now</button>
+          <button id="check-replay" type="button" disabled>Replay: Airport Fire, Sept 2024</button>
+          <button id="reset" class="quiet" type="button" disabled>Reset</button>
+        </div>
+        <label class="checkbox-label"><input id="auto-call" type="checkbox" checked> Auto-call when Act now</label>
+        <p id="checking" class="checking" role="status" hidden>Checking news near each person...</p>
+        <div class="settings-row">
+          <label class="inline-field">Your name
+            <input id="organizer-name" type="text" maxlength="60" autocomplete="off" placeholder="Said at the start of the call" disabled>
+          </label>
+          <label class="switch-label"><input id="monitor-enabled" class="switch" type="checkbox" role="switch" disabled> Watch automatically</label>
+          <label class="inline-field">every
+            <select id="monitor-interval" disabled>
+              <option value="1">1 minute</option>
+              <option value="5">5 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="30" selected>30 minutes</option>
+              <option value="60">60 minutes</option>
+            </select>
+          </label>
+          <span id="next-check" class="next-check" hidden></span>
+          <span id="settings-note" class="settings-note" role="status"></span>
+        </div>
+      </section>
+      <div id="status-strip" class="status-strip" role="status">Connecting to Family Watch...</div>
+      <div id="errors" class="errors" aria-live="polite"></div>
+
+      <div class="workspace">
+        <section class="family-column" aria-labelledby="family-title">
+          <div class="section-heading"><h2 id="family-title">Your family</h2><span id="family-count" class="count">0 people</span></div>
+          <div id="family-list" class="family-list" aria-label="Family members"></div>
+          <details id="add-person" class="add-person">
+            <summary id="form-summary">+ Add family member</summary>
+            <form id="person-form">
+              <div class="form-grid">
+                <label>Name<input name="name" autocomplete="off" required maxlength="60"></label>
+                <label>Relation<input name="relation" placeholder="Grandma" maxlength="40"></label>
+              </div>
+              <label>Phone<input name="phone" type="tel" autocomplete="off" placeholder="+17145550123" aria-describedby="phone-hint" required></label>
+              <p id="phone-hint" class="hint">Twilio trial calls only verified numbers</p>
+              <label>City<input name="city" list="oc-cities" autocomplete="off" placeholder="Rancho Santa Margarita" required minlength="2" maxlength="80"></label>
+              <datalist id="oc-cities">
+                <option value="Aliso Viejo"></option><option value="Anaheim"></option><option value="Brea"></option>
+                <option value="Buena Park"></option><option value="Costa Mesa"></option><option value="Cypress"></option>
+                <option value="Dana Point"></option><option value="Fountain Valley"></option><option value="Fullerton"></option>
+                <option value="Garden Grove"></option><option value="Huntington Beach"></option><option value="Irvine"></option>
+                <option value="La Habra"></option><option value="La Palma"></option><option value="Laguna Beach"></option>
+                <option value="Laguna Hills"></option><option value="Laguna Niguel"></option><option value="Laguna Woods"></option>
+                <option value="Lake Forest"></option><option value="Los Alamitos"></option><option value="Mission Viejo"></option>
+                <option value="Newport Beach"></option><option value="Orange"></option><option value="Placentia"></option>
+                <option value="Rancho Santa Margarita"></option><option value="San Clemente"></option><option value="San Juan Capistrano"></option>
+                <option value="Santa Ana"></option><option value="Seal Beach"></option><option value="Stanton"></option>
+                <option value="Tustin"></option><option value="Villa Park"></option><option value="Westminster"></option>
+                <option value="Yorba Linda"></option>
+              </datalist>
+              <div class="form-grid">
+                <label>Language<select id="language" name="language" required><option value="">Loading languages...</option></select></label>
+                <label>Channel<select name="channel"><option value="call">Call</option><option value="none">Dashboard only</option></select></label>
+              </div>
+              <p id="form-error" class="form-error" role="alert" hidden></p>
+              <div class="button-row">
+                <button id="add-submit" class="primary" type="submit" disabled>Add family member</button>
+                <button id="cancel-edit" class="quiet" type="button" hidden>Cancel</button>
+              </div>
+            </form>
+          </details>
+        </section>
+        <section id="detail" class="detail-panel" aria-label="Selected family member">
+          <div class="detail-empty"><p class="eyebrow">Peace of mind starts here</p><h2>Your family, in view.</h2><p>Loading your family...</p></div>
+        </section>
+      </div>
+      <footer>Stay informed. Stay connected.</footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+.env
+.venv/
+data/
+__pycache__/
+*.pyc
+.DS_Store
+*.tmp
+workflow/evidence/*.log
+video/build/
+SUBMISSION.md
+video/*.mp4

@@ -9,6 +9,8 @@ relative sets it up once in a web page. The person being protected only answers 
 Built at the Claude Community x Tavily Build Day (Orange County, December 2026), track
 **Ready for Anything**.
 
+**[▶ Watch the 100-second demo video](https://github.com/s3rverless/family-watch/raw/main/video/family-watch-demo.mp4)**
+
 ![Family Watch dashboard](docs/dashboard.png)
 
 ## The problem

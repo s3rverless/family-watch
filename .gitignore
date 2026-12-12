@@ -8,4 +8,3 @@ __pycache__/
 workflow/evidence/*.log
 video/build/
 SUBMISSION.md
-video/*.mp4

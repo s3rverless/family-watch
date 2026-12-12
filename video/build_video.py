@@ -63,9 +63,10 @@ SCENES = [
             "using only what the sources say."},
     {"id": "trust", "card": ["Built to be trusted",
                              "Repeats only what sources say · Removes every phone number except 911 · "
-                             "One article alone can never ring a phone"],
+                             "Rings only on an official source or two independent ones"],
      "say": "It repeats only what sources say. Code removes every phone number except nine one one, "
-            "and one article alone can never ring a phone. Family Watch: a call they can understand, when it matters."},
+            "and a phone rings only on an official source, or two independent ones. "
+            "Family Watch: a call they can understand, when it matters."},
 ]
 
 
@@ -124,13 +125,18 @@ def eleven_tts(key: str, text: str, mp3: Path, spanish: bool) -> None:
 
 
 def speak(text: str, wav: Path, spanish: bool = False) -> str:
-    """Write narration to wav. Returns the engine used."""
+    """Write narration to wav. Returns the engine used. Unchanged lines are reused, so rebuilds cost no credits."""
     key = eleven_key()
+    stamp = wav.with_suffix(".txt")
+    wanted = f"{'elevenlabs' if key else 'mac'}|{text}"
+    if wav.exists() and stamp.exists() and stamp.read_text(encoding="utf-8") == wanted:
+        return wanted.split("|")[0]
     if key:
         try:
             mp3 = wav.with_suffix(".mp3")
             eleven_tts(key, text, mp3, spanish)
             to_wav(mp3, wav)
+            stamp.write_text(wanted, encoding="utf-8")
             return "elevenlabs"
         except Exception as e:  # noqa: BLE001 - fall back rather than fail the build
             detail = e.read().decode()[:200] if hasattr(e, "read") else ""

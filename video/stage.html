@@ -1,0 +1,502 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0f1a1e;
+  font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; color: #fdfbf5; }
+#bg { position: absolute; inset: 0; background: radial-gradient(1300px 800px at 28% 18%, #22393f 0%, #14242a 55%, #0c1518 100%); }
+#win { position: absolute; overflow: hidden; border-radius: 20px; background: #f5f4ee;
+  box-shadow: 0 34px 90px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.07); }
+#page { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#page img { position: absolute; left: 0; top: 0; display: block; width: 1440px; }
+#over { position: absolute; inset: 0; pointer-events: none; }
+.hl { position: absolute; border: 5px solid #ff8a3d; border-radius: 14px; }
+.hl .tag { position: absolute; left: -5px; white-space: nowrap; background: #ff8a3d; color: #1c1205;
+  font-weight: 800; font-size: 27px; padding: 9px 18px; border-radius: 10px; }
+.hl.green { border-color: #2fbf7f; } .hl.green .tag { background: #2fbf7f; color: #04170e; }
+.hl.red { border-color: #ff5a4d; } .hl.red .tag { background: #ff5a4d; color: #1d0503; }
+#cursor { position: absolute; width: 54px; height: 54px; margin: -6px 0 0 -8px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+#ripple { position: absolute; border: 6px solid #ff8a3d; border-radius: 50%; }
+#cap { position: absolute; left: 0; right: 0; top: 916px; height: 164px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; padding: 0 130px; }
+#cap .main { font-size: 46px; font-weight: 750; line-height: 1.18; letter-spacing: -.5px; }
+#cap .sub { font-size: 30px; line-height: 1.25; opacity: .7; margin-top: 10px; }
+#chip { position: absolute; top: 850px; left: 84px; font-size: 22px; font-weight: 700; padding: 8px 16px; border-radius: 999px;
+  background: rgba(15,26,30,.86); border: 1px solid rgba(255,255,255,.28); }
+#fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
+
+/* phone */
+#phone { position: absolute; left: 1372px; top: 62px; width: 420px; height: 820px; transform-origin: 50% 60%; }
+#device { position: absolute; inset: 0; border-radius: 58px; background: #0a0f11; border: 3px solid #39484d;
+  box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 0 0 9px #161f22; overflow: hidden; }
+#notch { position: absolute; left: 50%; top: 22px; width: 120px; height: 30px; margin-left: -60px; border-radius: 16px; background: #000; }
+.screen { position: absolute; inset: 12px; border-radius: 46px; background: linear-gradient(180deg, #17333a, #0e1c20); display: none;
+  flex-direction: column; align-items: center; text-align: center; padding: 96px 26px 30px; }
+.avatar { width: 136px; height: 136px; border-radius: 50%; background: #1f3d38; border: 3px solid #5fae98; display: flex;
+  align-items: center; justify-content: center; font-size: 50px; font-weight: 800; position: relative; }
+.ring { position: absolute; inset: -3px; border-radius: 50%; border: 3px solid #5fae98; }
+.who { font-size: 40px; font-weight: 750; margin-top: 30px; } .what { font-size: 25px; opacity: .72; margin-top: 8px; }
+.buttons { margin-top: auto; display: flex; gap: 92px; }
+.round { width: 86px; height: 86px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34px; }
+.bars { display: flex; align-items: center; gap: 7px; height: 190px; margin-top: 46px; }
+.bars i { display: block; width: 9px; border-radius: 6px; background: #7fd8bd; }
+.keys { display: grid; grid-template-columns: repeat(3, 96px); gap: 16px 20px; margin-top: 34px; }
+.keys b { height: 96px; border-radius: 50%; background: rgba(255,255,255,.1); display: flex; align-items: center;
+  justify-content: center; font-size: 42px; font-weight: 600; }
+.typed { min-height: 64px; font-size: 54px; font-weight: 700; margin-top: 6px; }
+.mic { width: 124px; height: 124px; border-radius: 50%; background: #ff8a3d; display: flex; align-items: center; justify-content: center;
+  margin-top: 26px; position: relative; }
+.bubble { margin-top: 48px; background: #fdfbf5; color: #14242a; font-size: 34px; font-weight: 700; line-height: 1.25;
+  padding: 24px 26px; border-radius: 28px 28px 28px 6px; text-align: left; min-height: 120px; width: 100%; }
+
+/* title cards */
+#card { position: absolute; inset: 0; }
+#card .slide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 0 170px; }
+.stat { font-size: 260px; font-weight: 850; letter-spacing: -9px; line-height: 1; font-variant-numeric: tabular-nums; }
+.lead { font-size: 58px; font-weight: 650; line-height: 1.2; margin-top: 26px; max-width: 1400px; }
+.note { position: relative; width: 980px; text-align: left; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22);
+  border-radius: 26px; padding: 22px 30px; margin: 11px 0; }
+.note .app { font-size: 22px; letter-spacing: 2px; text-transform: uppercase; opacity: .65; font-weight: 700; }
+.note .msg { font-size: 34px; font-weight: 650; margin-top: 6px; line-height: 1.22; }
+.note .x { position: absolute; right: 26px; top: 50%; margin-top: -28px; font-size: 26px; font-weight: 800; color: #ff8f85;
+  border: 3px solid #ff8f85; border-radius: 12px; padding: 6px 14px; transform: rotate(-6deg); }
+.row { display: flex; align-items: center; gap: 30px; width: 1300px; text-align: left; margin: 20px 0; }
+.tick { flex: none; width: 84px; height: 84px; border-radius: 50%; background: #2fbf7f; color: #04170e; display: flex;
+  align-items: center; justify-content: center; font-size: 52px; font-weight: 900; }
+.row span { font-size: 54px; font-weight: 700; line-height: 1.15; }
+.brand { font-size: 170px; font-weight: 850; letter-spacing: -6px; line-height: 1; }
+.small { font-size: 30px; opacity: .62; margin-top: 42px; }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="win"><div id="page"></div><div id="over"><div id="ripple"></div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2 L4 20 L9 15.5 L12.2 22.5 L15 21.2 L11.8 14.4 L18.5 14.2 Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div></div>
+<div id="phone"><div id="device">
+  <div class="screen" id="s-ring"><div class="avatar"><div class="ring" id="ring1"></div><div class="ring" id="ring2"></div>FW</div>
+    <div class="who">Family Watch</div><div class="what">incoming call…</div>
+    <div class="buttons"><div class="round" style="background:#e5484d">✕</div><div class="round" style="background:#2fbf7f">✆</div></div></div>
+  <div class="screen" id="s-talk"><div class="avatar" style="width:104px;height:104px;font-size:38px">FW</div>
+    <div class="who" style="font-size:34px;margin-top:20px">Family Watch</div><div class="what" id="timer">00:00 · Español</div>
+    <div class="bars" id="bars"></div></div>
+  <div class="screen" id="s-key"><div class="what" style="margin-top:0">Family Watch · on the call</div><div class="typed" id="typed"></div>
+    <div class="keys" id="keys"></div></div>
+  <div class="screen" id="s-ask"><div class="what" style="margin-top:0">Family Watch · on the call</div>
+    <div class="mic"><div class="ring" id="micring" style="border-color:#ff8a3d"></div>
+      <svg width="58" height="58" viewBox="0 0 24 24" fill="#1c1205"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6.2-3.6a.9.9 0 0 0-1.8 0 4.4 4.4 0 0 1-8.8 0 .9.9 0 0 0-1.8 0 6.2 6.2 0 0 0 5.3 6.1V20H8.6a.9.9 0 0 0 0 1.8h6.8a.9.9 0 0 0 0-1.8h-2.5v-2.5a6.2 6.2 0 0 0 5.3-6.1Z"/></svg></div>
+    <div class="bubble" id="bubble"></div></div>
+  <div id="notch"></div>
+</div></div>
+<div id="card"></div>
+<div id="cap"><div class="main"></div><div class="sub"></div></div>
+<div id="chip"></div>
+<div id="fade"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (x) => { x = clamp01(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const easeOut = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+const pop = (x) => { x = clamp01(x); const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+/* 0→1 over `fin` after `from`, back to 0 over `fout` before `to`. */
+const env = (t, from, to, fin = .28, fout = .22) => Math.min(clamp01((t - from) / fin), clamp01((to - t) / fout));
+
+const FULL = { x: 60, y: 34, w: 1800, h: 876 };
+const SPLIT = { x: 60, y: 34, w: 1250, h: 876 };
+const MAX_ZOOM = 2.6;
+let D = null;
+const IMG = {};
+const CAM = [], PAGES = [], LAYOUT = [], HL = [], CUR = [], CAPS = [], CHIPS = [], PHONE = [];
+
+/* ---------- storyboard helpers ---------- */
+function rects(state, names) {
+  const L = D.layout[state];
+  if (!L) return [];
+  return names.map((n) => (typeof n === "string" ? L.rects[n] : n)).filter(Boolean);
+}
+function union(list, pad = 0) {
+  if (!list.length) return null;
+  const x0 = Math.min(...list.map((r) => r.x)), y0 = Math.min(...list.map((r) => r.y));
+  const x1 = Math.max(...list.map((r) => r.x + r.w)), y1 = Math.max(...list.map((r) => r.y + r.h));
+  return { x: x0 - pad, y: y0 - pad, w: x1 - x0 + 2 * pad, h: y1 - y0 + 2 * pad };
+}
+const TOP = { x: 0, y: 0, w: 1440, h: 1 };
+function cam(t, state, names, dur = .9, pad = 50, free = false) {
+  const rect = names === TOP ? TOP : union(rects(state, names), pad);
+  if (rect) CAM.push({ t, rect, dur, free: free ? 1 : 0 });
+}
+function page(t, state) { if (D.layout[state]) PAGES.push({ t, state }); }
+function layout(t, mode) { LAYOUT.push({ t, mode }); }
+function hl(from, to, state, names, tag, color = "") {
+  names.forEach((name, i) => HL.push({ from, to, state, name, tag: i === 0 ? tag : null, color }));
+}
+function cursor(from, to, state, name, click) { CUR.push({ from, to, state, name, click }); }
+function cap(from, to, main, sub = "") { CAPS.push({ from, to, main, sub }); }
+function chip(from, to, text) { CHIPS.push({ from, to, text }); }
+function phone(from, to, mode, opt = {}) { PHONE.push({ from, to, mode, ...opt }); }
+const named = (state, prefix) => Object.keys((D.layout[state] || { rects: {} }).rects).filter((k) => k.startsWith(prefix));
+
+function storyboard() {
+  const sc = Object.fromEntries(D.scenes.map((s) => [s.id, s]));
+  const who = D.person;
+  let s, t0, b;
+
+  /* setup: add each relative once */
+  s = sc.setup; t0 = s.start; b = s.beats;
+  page(t0 - 1, "idle"); cam(t0 - 1, "idle", TOP, .01); layout(t0 - 1, "full");
+  page(t0 + .8, "form"); cam(t0 + .8, "form", ["form"], .9, 34, true);
+  const f1 = t0 + b[0] * .56, f2 = t0 + b[0] * .72, f3 = t0 + b[0] * .87, f4 = t0 + b[0] + .25;
+  hl(f1, f2 + .12, "form", ["f-city"], "City");
+  hl(f2, f3 + .12, "form", ["f-language"], "Language");
+  hl(f3, f4, "form", ["f-phone"], "Phone");
+  page(f4, "idle"); cam(f4, "idle", ["list"], .9, 70);
+  cap(t0, f4, "Add each relative once", "their city · their language · their phone");
+  cap(f4, t0 + s.dur, "Nothing for them to install", "They only need to answer a phone call");
+
+  /* live check */
+  s = sc.live; t0 = s.start; b = s.beats;
+  const click = t0 + b[0] * .72;
+  cam(t0, "idle", ["check", "replay"], .8, 170);
+  cursor(t0 + .1, click + .55, "idle", "check", click);
+  const first = D.layout["checking-1"] ? "checking-1" : "checking-2";
+  page(click + .1, first); cam(click + .4, first, ["list"], .9, 60);
+  const reads = t0 + b[1] + .1, decided = t0 + b[1] + (b[2] - b[1]) * .52;
+  hl(click + 1.2, reads, first, named(first, "progress:"), first === "checking-1" ? "Tavily: live search" : "Tavily, then Claude");
+  page(reads, "checking-2");
+  hl(reads + .25, decided, "checking-2", named("checking-2", "progress:"), "Claude reads every article");
+  page(decided, "live");
+  hl(decided + .3, t0 + b[2] + .15, "live", named("live", "badge:"), "One clear answer per person");
+  cam(t0 + b[2] + .15, "live", ["d-head", "d-headline", "d-summary"], 1, 44);
+  hl(t0 + b[2] + 1.15, t0 + s.dur + .1, "live", ["d-headline"], "Today's real result");
+  cap(t0, click + .5, "Press Check now");
+  cap(click + .5, reads, "Tavily searches local news and official sources");
+  cap(reads, t0 + b[2] + .1, "Claude reads them and decides", "no alerts · watch · act now");
+  cap(t0 + b[2] + .1, t0 + s.dur, D.live.caption, D.live.sub);
+
+  /* replay of a real emergency */
+  s = sc.replay; t0 = s.start; b = s.beats;
+  const rclick = t0 + b[0] * .74, span = s.dur - b[0];
+  const tA = t0 + b[0] + span * .24, tB = t0 + b[0] + span * .5, tC = t0 + b[0] + span * .72;
+  cam(t0, "live", ["check", "replay"], .8, 170);
+  cursor(t0 + .25, rclick + .55, "live", "replay", rclick);
+  page(rclick + .1, "act"); cam(rclick + .4, "act", ["card:" + who, "d-head", "d-headline", "d-summary"], .9, 36);
+  hl(rclick + 1.1, tA, "act", ["badge:" + who], "Act now", "red");
+  hl(tA + .1, tB, "act", ["d-headline"], "Mandatory evacuation orders", "red");
+  cam(tB, "act", ["d-sources", "d-messages"], .9, 34);
+  hl(tB + .8, tC, "act", ["d-sources"], "Cites its sources");
+  hl(tC + .1, t0 + s.dur + .1, "act", ["d-native"], "Written in her language");
+  cap(t0, rclick + .5, "Replay: the 2024 Airport Fire", "the same pipeline, on real news from that week");
+  cap(rclick + .5, tB, "Claude finds mandatory evacuation orders near " + who);
+  cap(tB, tC, "It cites its sources");
+  cap(tC, t0 + s.dur, "And writes the call in Spanish", "with an English copy for the family");
+
+  /* the call */
+  s = sc.call; t0 = s.start;
+  const ring = D.call.ring, safe = sc.safe, out = sc.outcomes;
+  layout(t0 - .15, "split");
+  page(t0, "m-calling"); cam(t0, "m-calling", ["card:" + who], .9, 22);
+  phone(t0, t0 + ring, "ring");
+  page(t0 + ring, "m-oncall"); phone(t0 + ring, t0 + s.dur, "talk", { base: t0 + ring });
+  hl(t0 + .7, t0 + ring, "m-calling", ["badge:" + who], "Calling");
+  hl(t0 + ring + .2, t0 + s.dur, "m-oncall", ["badge:" + who], "On the call");
+  cap(t0, t0 + ring, "The phone rings", "no app, no text message: a normal call");
+  for (const line of D.call.lines) cap(t0 + line.from, t0 + line.to, "“" + line.es + "”", line.en);
+  chip(t0, out.start + out.dur, D.call.note);
+
+  /* she presses 2 */
+  s = safe; t0 = s.start;
+  phone(t0, t0 + s.dur, "key", { key: "2", press: t0 + D.press2 });
+  page(t0 + D.press2 + .3, "m-safe");
+  hl(t0 + D.press2 + .5, t0 + s.dur + .05, "m-safe", ["badge:" + who], "Safe", "green");
+  cap(t0, t0 + D.press2 + .3, "She presses 2");
+  cap(t0 + D.press2 + .3, t0 + s.dur, "Her family sees she is safe");
+
+  /* the other outcomes */
+  s = out; t0 = s.start; b = s.beats;
+  const back = t0 + b[0] + .15;
+  phone(t0, back + .1, "key", { key: "3", press: t0 + D.press3 });
+  cap(t0, back, "3 means “I need help”");
+  layout(back, "full"); page(back, "m-needs"); cam(back, "m-needs", ["needs"], .9, 90);
+  hl(back + 1, t0 + s.dur + .05, "m-needs", ["needs"], "Needs you", "red");
+  cap(back, t0 + s.dur, "No answer? It calls once more", "then tells the family to step in");
+
+  /* ask a question */
+  s = sc.ask; t0 = s.start; b = s.beats;
+  const answered = t0 + b[0] + .15;
+  layout(t0, "split"); page(t0, "asked"); cam(t0, "asked", ["d-ask"], .9, 30);
+  phone(t0 + .1, answered + .15, "ask", { text: D.question, base: t0 + .5 });
+  layout(answered, "full"); cam(answered, "asked", ["d-answer"], .9, 60);
+  hl(answered + 1, t0 + s.dur + .1, "asked", ["d-answer"], "Answered only from the sources");
+  cap(t0, answered, "She can ask a question out loud");
+  cap(answered, t0 + s.dur, "Tavily searches again. Claude answers in Spanish.");
+
+  for (const list of [CAM, PAGES, LAYOUT]) list.sort((x, y) => x.t - y.t);
+}
+
+/* ---------- per-frame evaluation ---------- */
+function winAt(t) {
+  let i = 0;
+  while (i + 1 < LAYOUT.length && LAYOUT[i + 1].t <= t) i++;
+  const now = LAYOUT[i].mode === "split" ? SPLIT : FULL;
+  if (i === 0) return { ...now };
+  const before = LAYOUT[i - 1].mode === "split" ? SPLIT : FULL;
+  const k = ease((t - LAYOUT[i].t) / .7);
+  return { x: lerp(before.x, now.x, k), y: now.y, w: lerp(before.w, now.w, k), h: now.h };
+}
+function fit(rect, w) {
+  const vw = Math.max(rect.w, rect.h * w.w / w.h, w.w / MAX_ZOOM);
+  return { cx: rect.x + rect.w / 2, cy: rect.y + rect.h / 2, vw, free: 0 };
+}
+function camState(i, t, w) {
+  const k = CAM[i], target = { ...fit(k.rect, w), free: k.free };
+  if (i === 0) return target;
+  const progress = ease((t - k.t) / k.dur);
+  if (progress >= 1) return target;
+  const from = camState(i - 1, k.t, w);
+  return { cx: lerp(from.cx, target.cx, progress), cy: lerp(from.cy, target.cy, progress),
+           vw: Math.exp(lerp(Math.log(from.vw), Math.log(target.vw), progress)),
+           free: lerp(from.free, target.free, progress) };
+}
+function camAt(t, w, pageH) {
+  let i = 0;
+  while (i + 1 < CAM.length && CAM[i + 1].t <= t) i++;
+  const c = camState(i, t, w);
+  const s = w.w / c.vw;
+  const rawX = w.w / 2 - c.cx * s, rawY = w.h / 2 - c.cy * s;
+  const pw = 1440 * s, ph = pageH * s;
+  const tx = pw <= w.w ? (w.w - pw) / 2 : Math.min(0, Math.max(w.w - pw, rawX));
+  const ty = ph <= w.h ? 0 : Math.min(0, Math.max(w.h - ph, rawY));
+  return { s, tx: lerp(tx, rawX, c.free), ty: lerp(ty, rawY, c.free) };
+}
+const inWin = (r, c) => ({ x: r.x * c.s + c.tx, y: r.y * c.s + c.ty, w: r.w * c.s, h: r.h * c.s });
+
+function drawPhone(t) {
+  const item = PHONE.find((p) => t >= p.from - .5 && t < p.to + .4 && (t < p.to || !PHONE.some((q) => q !== p && t >= q.from && t < q.to)));
+  const active = PHONE.find((p) => t >= p.from && t < p.to) || item;
+  const el = $("phone");
+  const first = PHONE.length ? Math.min(...PHONE.map((p) => p.from)) : 0;
+  /* the phone is on stage whenever the layout is split; slide it with the window */
+  const w = winAt(t);
+  const shown = clamp01((FULL.w - w.w) / (FULL.w - SPLIT.w));
+  el.style.opacity = shown;
+  if (!active || shown <= 0) { el.style.transform = "translateX(700px)"; return; }
+  const shake = active.mode === "ring" ? Math.sin((t - active.from) * 46) * 2.4 * env(t, active.from, active.to, .2, .2) : 0;
+  el.style.transform = `translateX(${(1 - ease(shown)) * 640}px) rotate(${shake}deg)`;
+  for (const id of ["ring", "talk", "key", "ask"]) $("s-" + id).style.display = active.mode === id ? "flex" : "none";
+  const u = t - active.from;
+  if (active.mode === "ring") {
+    for (const [id, offset] of [["ring1", 0], ["ring2", .5]]) {
+      const k = ((u * 1.1 + offset) % 1);
+      $(id).style.transform = `scale(${1 + k * .75})`; $(id).style.opacity = 1 - k;
+    }
+  } else if (active.mode === "talk") {
+    const seconds = Math.max(0, Math.floor(t - active.base));
+    $("timer").textContent = `00:${String(seconds).padStart(2, "0")} · Español`;
+    const frame = Math.max(0, Math.round((t - active.base) * D.fps));
+    const bars = $("bars").children;
+    for (let i = 0; i < bars.length; i++) {
+      const level = D.call.env[Math.max(0, frame - Math.abs(i - 13))] || 0;
+      const shape = .45 + .55 * Math.abs(Math.sin(i * 1.7 + 1));
+      bars[i].style.height = `${12 + level * shape * 170}px`;
+    }
+  } else if (active.mode === "key") {
+    const pressed = t >= active.press;
+    $("typed").textContent = pressed ? active.key : "";
+    for (const key of $("keys").children) {
+      const hit = key.textContent === active.key;
+      const glow = hit ? env(t, active.press, active.press + .9, .08, .5) : 0;
+      key.style.background = glow > 0 ? `rgba(255,138,61,${.25 + glow * .75})` : "rgba(255,255,255,.1)";
+      key.style.transform = `scale(${1 - glow * .1})`;
+      key.style.color = glow > .3 ? "#1c1205" : "#fdfbf5";
+    }
+  } else if (active.mode === "ask") {
+    const typed = clamp01((t - active.base) / 1.5);
+    $("bubble").textContent = active.text.slice(0, Math.round(active.text.length * typed));
+    const k = (u * 1.2) % 1;
+    $("micring").style.transform = `scale(${1 + k * .7})`; $("micring").style.opacity = 1 - k;
+  }
+}
+
+/* ---------- title cards ---------- */
+function slide(node, t, from, to, fin = .45, fout = .35) {
+  const a = env(t, from, to, fin, fout);
+  node.style.opacity = a;
+  node.style.transform = `translateY(${(1 - easeOut((t - from) / fin)) * 46}px) scale(${1 - (1 - clamp01((to - t) / fout)) * .04})`;
+  node.style.display = a > 0 ? "flex" : "none";
+}
+function buildCards() {
+  $("card").innerHTML = `
+    <div class="slide" id="p1"><div class="stat" id="stat">0</div>
+      <div class="lead">people in Orange County speak English<br>less than very well</div></div>
+    <div class="slide" id="p2">
+      <div class="note"><div class="app">Emergency alert</div><div class="msg">EVACUATION ORDER issued for zones east of Antonio Parkway. Leave now.</div><div class="x">NOT READ</div></div>
+      <div class="note"><div class="app">Weather app</div><div class="msg">Red Flag Warning in effect until 6 PM Thursday.</div><div class="x">NOT READ</div></div>
+      <div class="note"><div class="app">Power company</div><div class="msg">Public Safety Power Shutoff possible in your area tonight.</div><div class="x">NOT READ</div></div>
+      <div class="lead" id="p2text" style="margin-top:44px"></div></div>
+    <div class="slide" id="p3"><div class="avatar" style="width:210px;height:210px;font-size:96px"><div class="ring" id="p3r1"></div><div class="ring" id="p3r2"></div>✆</div>
+      <div class="lead" style="margin-top:60px">But she always answers her phone.</div></div>
+    <div class="slide" id="t1"><div class="lead" style="font-size:70px;font-weight:800;margin:0 0 40px">Built to be trusted</div>
+      <div class="row"><div class="tick">✓</div><span>Repeats only what the sources say</span></div>
+      <div class="row"><div class="tick">✓</div><span>Removes every phone number except 911</span></div>
+      <div class="row"><div class="tick">✓</div><span>Rings only on an official source, or two independent ones</span></div></div>
+    <div class="slide" id="t2"><div class="brand">Family Watch</div>
+      <div class="lead" style="margin-top:34px">A call they can understand, when it matters.</div>
+      <div class="small" id="credit"></div></div>`;
+  $("credit").textContent = D.credit;
+}
+function drawCards(t) {
+  const sc = Object.fromEntries(D.scenes.map((s) => [s.id, s]));
+  const p = sc.problem, b = p.beats, end = p.start + p.dur;
+  slide($("p1"), t, p.start, p.start + b[0] + .1);
+  const count = Math.round(600000 * easeOut((t - p.start - .15) / 2.1) / 1000) * 1000;
+  $("stat").textContent = count.toLocaleString("en-US");
+  slide($("p2"), t, p.start + b[0], p.start + b[2] + .05);
+  const notes = $("p2").querySelectorAll(".note");
+  notes.forEach((note, i) => {
+    const k = easeOut((t - (p.start + b[0] + .15 + i * .28)) / .5);
+    const dim = clamp01((t - (p.start + b[1] + i * .14)) / .35);
+    note.style.transform = `translateX(${(1 - k) * 560}px)`;
+    note.style.opacity = k * (1 - dim * .55);
+    note.style.filter = `grayscale(${dim})`;
+    note.querySelector(".x").style.opacity = dim;
+    note.querySelector(".x").style.transform = `rotate(-6deg) scale(${1.6 - .6 * easeOut(dim)})`;
+  });
+  $("p2text").textContent = t < p.start + b[1] ? "Alerts arrive as English texts and apps." : "My grandmother doesn't read those.";
+  slide($("p3"), t, p.start + b[2], end + .05, .45, .4);
+  for (const [id, offset] of [["p3r1", 0], ["p3r2", .5]]) {
+    const k = ((t * 1.1 + offset) % 1);
+    $(id).style.transform = `scale(${1 + k * .7})`; $(id).style.opacity = 1 - k;
+  }
+  const q = sc.trust, tb = q.beats, lockup = q.start + tb[1] - .1;
+  slide($("t1"), t, q.start + .05, lockup);
+  const times = [q.start + .35, q.start + tb[0] + .1, q.start + tb[0] + (tb[1] - tb[0]) * .5];
+  $("t1").querySelectorAll(".row").forEach((row, i) => {
+    const k = clamp01((t - times[i]) / .45);
+    row.style.opacity = k;
+    row.querySelector(".tick").style.transform = `scale(${k <= 0 ? 0 : pop(k)})`;
+    row.querySelector("span").style.transform = `translateX(${(1 - easeOut(k)) * 70}px)`;
+  });
+  slide($("t2"), t, lockup, q.start + q.dur + 5, .6, .4);
+}
+
+/* ---------- frame ---------- */
+window.seek = function (t) {
+  const sc = Object.fromEntries(D.scenes.map((s) => [s.id, s]));
+  const uiFrom = sc.setup.start - .45, uiTo = sc.trust.start;
+  const ui = Math.min(clamp01((t - uiFrom) / .5), clamp01((uiTo + .35 - t) / .4));
+
+  /* pages */
+  let pi = 0;
+  while (pi + 1 < PAGES.length && PAGES[pi + 1].t <= t) pi++;
+  const current = PAGES[pi].state, previous = pi > 0 ? PAGES[pi - 1].state : null;
+  const mix = pi > 0 ? clamp01((t - PAGES[pi].t) / .3) : 1;
+  for (const [state, img] of Object.entries(IMG)) {
+    const visible = state === current || (state === previous && mix < 1);
+    img.style.display = visible ? "block" : "none";
+    img.style.opacity = state === current ? mix : 1;
+    img.style.zIndex = state === current ? 2 : 1;
+  }
+
+  /* window and camera */
+  const w = winAt(t), win = $("win");
+  win.style.left = w.x + "px"; win.style.top = w.y + "px"; win.style.width = w.w + "px"; win.style.height = w.h + "px";
+  win.style.opacity = ui;
+  win.style.transform = `scale(${.965 + .035 * ease(ui)})`;
+  const c = camAt(t, w, D.layout[current].h);
+  $("page").style.transform = `translate(${c.tx}px, ${c.ty}px) scale(${c.s})`;
+
+  /* highlight boxes */
+  const over = $("over");
+  for (const node of over.querySelectorAll(".hl")) node.remove();
+  const live = HL.filter((h) => t >= h.from && t < h.to && (D.layout[h.state] || { rects: {} }).rects[h.name]);
+  for (const h of live) {
+    const r = D.layout[h.state].rects[h.name];
+    const a = env(t, h.from, h.to), k = clamp01((t - h.from) / .32);
+    const box = inWin({ x: r.x - 7, y: r.y - 7, w: r.w + 14, h: r.h + 14 }, c);
+    const node = document.createElement("div");
+    node.className = "hl " + h.color;
+    const glow = 16 + 10 * Math.sin((t - h.from) * 5);
+    const rgb = h.color === "green" ? "47,191,127" : h.color === "red" ? "255,90,77" : "255,138,61";
+    node.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px;opacity:${a};` +
+      `transform:scale(${1 + (1 - pop(k)) * .12});box-shadow:0 0 0 7px rgba(${rgb},.2),0 0 ${glow * 2.4}px rgba(${rgb},.55)` +
+      (live.length === 1 ? `,0 0 0 4000px rgba(9,16,19,${.46 * a})` : "");
+    if (h.tag) {
+      const tag = document.createElement("div");
+      tag.className = "tag"; tag.textContent = h.tag;
+      tag.style.cssText = box.y > 70 ? "bottom:100%;margin-bottom:9px" : "top:100%;margin-top:9px";
+      node.append(tag);
+    }
+    over.append(node);
+  }
+
+  /* cursor */
+  const cur = CUR.find((x) => t >= x.from && t < x.to), arrow = $("cursor"), ripple = $("ripple");
+  arrow.style.display = ripple.style.display = "none";
+  if (cur) {
+    const r = (D.layout[cur.state] || { rects: {} }).rects[cur.name];
+    if (r) {
+      const target = inWin({ x: r.x + r.w * .55, y: r.y + r.h * .58, w: 0, h: 0 }, c);
+      const k = ease((t - cur.from) / Math.max(.2, cur.click - .12 - cur.from));
+      const x = lerp(w.w * .62, target.x, k), y = lerp(w.h * .82, target.y, k);
+      const press = env(t, cur.click - .05, cur.click + .2, .06, .14);
+      arrow.style.display = "block";
+      arrow.style.left = x + "px"; arrow.style.top = y + "px";
+      arrow.style.opacity = env(t, cur.from, cur.to, .2, .25);
+      arrow.style.transform = `scale(${1 - press * .2})`;
+      const q = (t - cur.click) / .5;
+      if (q >= 0 && q < 1) {
+        const size = 20 + easeOut(q) * 120;
+        ripple.style.display = "block";
+        ripple.style.cssText += `;left:${target.x - size / 2}px;top:${target.y - size / 2}px;width:${size}px;height:${size}px;opacity:${1 - q}`;
+      }
+    }
+  }
+
+  /* captions and chip */
+  const line = CAPS.find((x) => t >= x.from && t < x.to), capNode = $("cap");
+  if (line) {
+    const a = env(t, line.from, line.to, .3, .16);
+    capNode.style.opacity = a * (ui > 0 ? 1 : 0);
+    capNode.style.transform = `translateY(${(1 - easeOut((t - line.from) / .3)) * 18}px)`;
+    capNode.querySelector(".main").textContent = line.main;
+    capNode.querySelector(".sub").textContent = line.sub;
+    capNode.querySelector(".sub").style.display = line.sub ? "block" : "none";
+    capNode.querySelector(".main").style.fontSize = line.main.length > 74 ? "36px" : line.main.length > 54 ? "40px" : "46px";
+  } else capNode.style.opacity = 0;
+  const note = CHIPS.find((x) => t >= x.from && t < x.to);
+  $("chip").style.opacity = note ? env(t, note.from, note.to, .4, .3) : 0;
+  if (note) $("chip").textContent = note.text;
+
+  drawPhone(t);
+  drawCards(t);
+  $("fade").style.opacity = Math.max(1 - clamp01(t / .5), clamp01((t - (D.total - .7)) / .6));
+  return true;
+};
+
+window.setup = async function (data) {
+  D = data;
+  const pageNode = $("page");
+  for (const [state, info] of Object.entries(D.layout)) {
+    const img = new Image();
+    img.src = info.src;
+    img.style.height = info.h + "px";
+    pageNode.append(img);
+    IMG[state] = img;
+  }
+  await Promise.all(Object.values(IMG).map((img) => img.decode()));
+  $("bars").innerHTML = "<i></i>".repeat(27);
+  $("keys").innerHTML = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"].map((k) => `<b>${k}</b>`).join("");
+  buildCards();
+  storyboard();
+  window.seek(0);
+  return { cam: CAM.length, pages: PAGES.length, highlights: HL.length, captions: CAPS.length };
+};
+</script>
+</body>
+</html>

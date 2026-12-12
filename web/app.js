@@ -485,11 +485,20 @@ function renderNeeds() {
   });
 }
 
+/* The person who most needs attention is always at the top of the list. */
+const URGENCY = { needs_help: 0, no_answer: 1, unconfirmed: 1, act: 2, calling: 2, on_call: 2, safe: 3, watch: 4, check_failed: 5, incomplete: 5, clear: 6, unchecked: 7 };
+function byUrgency(people) {
+  return people
+    .map((person, index) => [URGENCY[statusOf(person.id).state] ?? 7, index, person])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    .map((entry) => entry[2]);
+}
+
 function renderList() {
   setText($("family-count"), count(state.people.length, "person", "people"));
   const signature = JSON.stringify([selectedId, state.people.map((person) => [person, state.status[person.id], state.progress[person.id], state.check_errors[person.id], state.alerts[person.id]?.headline_en, languageFor(person).label, flashes.get(person.id) > Date.now()])]);
   paint("family-list", signature, () => {
-    const cards = state.people.map((person) => {
+    const cards = byUrgency(state.people).map((person) => {
       const alert = state.alerts[person.id];
       const status = statusOf(person.id);
       const classes = `person-card${selectedId === person.id ? " selected" : ""}${status.stale ? " stale" : ""}${flashes.get(person.id) > Date.now() ? " safe-flash" : ""}`;
@@ -564,6 +573,7 @@ function alertNodes(person, alert, language, stale) {
     }
   }
 
+  body.append(sourcesSection(alert));  // evidence sits right under the summary, before what they will hear
   if (alert.message_native || alert.message_en) {
     const messages = el("div", "messages");
     for (const [title, message, translated] of [[`What they hear (${language.label})`, alert.message_native, false], ["English translation", alert.message_en, true]]) {
@@ -757,8 +767,9 @@ function renderDetail() {
       if (status.stale) content.push(el("p", "detail-note old", "This alert is old. Run Check now to refresh it before calling."));
       content.push(alertNodes(person, alert, language, status.stale));
     } else content.push(el("p", "summary", "Not checked yet. Press Check now or Replay."));
-    content.push(actionsSection(person, alert, language), timelineSection(person));
-    if (alert) content.push(askSection(person, language), sourcesSection(alert));
+    content.push(actionsSection(person, alert, language));
+    if (alert) content.push(askSection(person, language));
+    content.push(timelineSection(person));
     return content;
   });
   for (const node of $("detail").querySelectorAll("details")) if (open.has(node.dataset.keep)) node.open = true;

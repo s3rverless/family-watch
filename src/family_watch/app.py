@@ -204,14 +204,26 @@ def _reaches_me(url: str) -> bool:
         return False
 
 
-async def refresh_health() -> None:
-    ok, detail = await brain.ping()
-    HEALTH["claude"] = {"ok": ok, "detail": detail}
-    if twilio_ready():
-        ok, detail = await asyncio.to_thread(phone.account_info)
+_strikes = {"claude": 0, "twilio": 0}
+
+
+def _set_health(name: str, ok: bool, detail: str) -> None:
+    """One missed ping on shaky Wi-Fi is not an outage: 'unreachable' turns the light red on the second miss."""
+    if not ok and "unreachable" in detail:
+        _strikes[name] += 1
+        if _strikes[name] < 2 and HEALTH[name]["ok"] is not False:
+            return
     else:
-        ok, detail = False, "Add Twilio keys to .env"
-    HEALTH["twilio"] = {"ok": ok, "detail": detail}
+        _strikes[name] = 0
+    HEALTH[name] = {"ok": ok, "detail": detail}
+
+
+async def refresh_health() -> None:
+    _set_health("claude", *await brain.ping())
+    if twilio_ready():
+        _set_health("twilio", *await asyncio.to_thread(phone.account_info))
+    else:
+        _set_health("twilio", False, "Add Twilio keys to .env")
     url = config.env_url()
     if not url:
         config.env_url_ok = None

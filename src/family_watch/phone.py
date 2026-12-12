@@ -8,6 +8,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 from twilio.base.exceptions import TwilioRestException
+from twilio.http.http_client import TwilioHttpClient
 from twilio.request_validator import RequestValidator
 from twilio.rest import Client
 from twilio.twiml.voice_response import Gather, VoiceResponse
@@ -133,7 +134,8 @@ def wait_twiml(lang: str, call_id: str, question_id: str, n: int) -> str:
 def _client() -> Client:
     if not twilio_ready():
         raise PhoneError("Twilio is not configured: add TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER to .env")
-    return Client(env("TWILIO_ACCOUNT_SID"), env("TWILIO_AUTH_TOKEN"))
+    # A timeout, so a dropped connection fails in seconds instead of hanging a call or the shutdown.
+    return Client(env("TWILIO_ACCOUNT_SID"), env("TWILIO_AUTH_TOKEN"), http_client=TwilioHttpClient(timeout=10))
 
 
 def account_info() -> tuple[bool, str]:

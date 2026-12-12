@@ -15,7 +15,8 @@ import threading
 
 from .config import DATA_DIR, TUNNEL_FILE
 
-URL_RE = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
+# Quick-tunnel names are several words joined by hyphens; "api.trycloudflare.com" appears in error lines.
+URL_RE = re.compile(r"https://[a-z0-9]+(?:-[a-z0-9]+)+\.trycloudflare\.com")
 HEARTBEAT_S = 10
 
 
